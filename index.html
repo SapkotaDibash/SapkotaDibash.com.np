@@ -128,6 +128,28 @@
         document.addEventListener(name, (e) => e.preventDefault(), { passive: false });
       });
     })();
+
+
+
+
+    const GUARD_KEY = "__back_guard__";
+
+function enableBackGuard() {
+  history.pushState({ [GUARD_KEY]: true }, "", location.href);
+
+  const onPopState = () => {
+    // Re-arm the guard entry
+    history.pushState({ [GUARD_KEY]: true }, "", location.href);
+    // Optional: show your own in-app modal/confirmation here
+    window.dispatchEvent(new CustomEvent("app:back-blocked"));
+  };
+
+  window.addEventListener("popstate", onPopState);
+
+  return () => {
+    window.removeEventListener("popstate", onPopState);
+  };
+}
   </script>
 </body>
 
